@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Saved cards' if saved_view else 'Browse ideas' }} · Power Insights</title>
+  <link rel="stylesheet" href="/static/library.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <p class="brand">Power Insights</p>
+      <nav aria-label="Library">
+        <a href="/"{% if not saved_view %} aria-current="page"{% endif %}>Browse</a>
+        <a href="/saved"{% if saved_view %} aria-current="page"{% endif %}>Saved ({{ saved | length }})</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <h1>{{ 'Saved cards' if saved_view else 'Browse ideas' }}</h1>
+    <p>Explore power dynamics without treating behavior as proof of intent.</p>
+
+    {% set current_path = '/saved' if saved_view else '/' %}
+    <form class="filters" action="{{ current_path }}" method="get" role="search" aria-label="Search ideas">
+      <label>Search cards
+        <input type="search" name="q" value="{{ query }}">
+      </label>
+      <label>Topic
+        <select name="topic">
+          <option value="">All topics</option>
+          {% if topic and topic not in topics %}<option value="{{ topic }}" selected>Unknown topic</option>{% endif %}
+          {% for item in topics %}
+          <option value="{{ item }}"{% if item == topic %} selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Apply filters</button>
+      {% if query or topic %}<a href="{{ current_path }}">Clear filters</a>{% endif %}
+    </form>
+
+    {% if cards %}
+    <p class="results">{{ cards | length }} {{ 'card' if cards | length == 1 else 'cards' }}</p>
+    <div class="cards">
+      {% for card in cards %}
+      <article class="card">
+        <p class="topic">{{ card.topic }}</p>
+        <h2>{{ card.title }}</h2>
+        <p class="idea">{{ card.idea }}</p>
+        <dl>
+          <dt>Observation</dt>
+          <dd>{{ card.observation }}</dd>
+          <dt>Possible interpretation</dt>
+          <dd>{{ card.interpretation }}</dd>
+          <dt>Alternative explanation</dt>
+          <dd>{{ card.alternative }}</dd>
+          <dt>Practical response</dt>
+          <dd>{{ card.response }}</dd>
+        </dl>
+        <p class="source"><strong>Source:</strong> {{ card.author }}, <cite>{{ card.book }}</cite> · {{ card.reference }} · <a href="{{ card.source_url }}" rel="noreferrer">Source reference</a></p>
+        {% set is_saved = card.id in saved %}
+        <form action="/bookmarks" method="post">
+          <input type="hidden" name="card_id" value="{{ card.id }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="{{ 'remove' if is_saved else 'save' }}">
+          <input type="hidden" name="view" value="{{ 'saved' if saved_view else 'browse' }}">
+          <input type="hidden" name="q" value="{{ query }}">
+          <input type="hidden" name="topic" value="{{ topic }}">
+          <button type="submit" class="bookmark" aria-label="{{ 'Remove bookmark for' if is_saved else 'Bookmark' }} {{ card.title }}">{{ 'Remove bookmark' if is_saved else 'Bookmark' }}</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+    {% elif saved_view and not saved %}
+      <p class="empty">No saved cards yet. <a href="/">Browse ideas</a> to bookmark one.</p>
+    {% else %}
+      <p class="empty">No matching cards. Try another search or topic.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

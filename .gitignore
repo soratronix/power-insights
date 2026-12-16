@@ -1,0 +1,26 @@
+# secrets
+.env
+.env.*
+*.env
+.envrc
+*.pem
+*.key
+.claude/
+
+# private data
+*.sqlite*
+*.db*
+*.log
+delivery-history*
+
+# documents (kept on this machine, not published)
+docs/
+Directives/
+handoff.md
+graphify-out/
+
+# build, cache, OS
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
